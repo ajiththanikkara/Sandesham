@@ -1,0 +1,2302 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Sandesham - Private Chat &amp; Games</title>
+  <link rel="manifest" href="data:application/json,{&quot;name&quot;:&quot;Sandesham&quot;,&quot;short_name&quot;:&quot;Sandesham&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;theme_color&quot;:&quot;%230f172a&quot;,&quot;background_color&quot;:&quot;%230f172a&quot;}">
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+        }
+        
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a855f7 100%);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --glass: rgba(30, 41, 59, 0.8);
+            --glass-border: rgba(148, 163, 184, 0.1);
+        }
+        
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .font-body { font-family: 'Inter', sans-serif; }
+        
+        .gradient-text {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .gradient-bg {
+            background: var(--accent-gradient);
+        }
+        
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+        }
+        
+        .btn-primary {
+            background: var(--accent-gradient);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .btn-primary:hover::before,
+        .btn-primary:active::before {
+            opacity: 1;
+        }
+        
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover,
+        .btn-secondary:active {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--accent-primary);
+        }
+        
+        .input-field {
+            background: var(--bg-tertiary);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.15);
+            outline: none;
+        }
+        
+        .chat-bubble-sent {
+            background: var(--accent-gradient);
+            border-radius: 20px 20px 4px 20px;
+        }
+        
+        .chat-bubble-received {
+            background: var(--bg-tertiary);
+            border-radius: 20px 20px 20px 4px;
+        }
+        
+        .nav-item {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .nav-item.active {
+            color: var(--accent-primary);
+        }
+        
+        .nav-item.active .nav-icon {
+            transform: scale(1.1);
+        }
+        
+        .nav-indicator {
+            position: absolute;
+            bottom: 0;
+            height: 3px;
+            background: var(--accent-gradient);
+            border-radius: 3px 3px 0 0;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .slide-up {
+            animation: slideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .scale-in {
+            animation: scaleIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes scaleIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        
+        .message-enter {
+            animation: messageEnter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes messageEnter {
+            from { transform: translateY(20px) scale(0.95); opacity: 0; }
+            to { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        
+        .pulse-dot {
+            animation: pulseDot 2s infinite;
+        }
+        
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+        
+        .typing-dot {
+            animation: typingDot 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+        
+        @keyframes typingDot {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-4px); }
+        }
+        
+        .game-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .game-card:hover,
+        .game-card:active {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.2);
+        }
+        
+        .avatar-ring {
+            background: var(--accent-gradient);
+            padding: 2px;
+        }
+        
+        .online-indicator {
+            background: var(--success);
+            box-shadow: 0 0 0 3px var(--bg-primary);
+        }
+        
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .tic-cell {
+            transition: all 0.2s ease;
+        }
+        
+        .tic-cell:hover:not(.disabled) {
+            background: rgba(99, 102, 241, 0.2);
+        }
+        
+        .tic-cell.x::after {
+            content: '✕';
+            font-size: 2.5rem;
+            color: var(--accent-primary);
+        }
+        
+        .tic-cell.o::after {
+            content: '○';
+            font-size: 2.5rem;
+            color: var(--accent-secondary);
+        }
+        
+        .toast {
+            animation: toastIn 0.3s ease-out, toastOut 0.3s ease-in 2.7s forwards;
+        }
+        
+        @keyframes toastIn {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        @keyframes toastOut {
+            from { transform: translateY(0); opacity: 1; }
+            to { transform: translateY(-100%); opacity: 0; }
+        }
+        
+        .shimmer {
+            background: linear-gradient(90deg, var(--bg-tertiary) 25%, var(--bg-secondary) 50%, var(--bg-tertiary) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        
+        .safe-area-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 20px);
+        }
+        
+        .safe-area-top {
+            padding-top: env(safe-area-inset-top, 20px);
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body bg-slate-900 text-slate-100 overflow-hidden">
+  <div id="app" class="h-full w-full flex flex-col"><!-- Toast Container -->
+   <div id="toast-container" class="fixed top-4 left-4 right-4 z-50 flex flex-col gap-2"></div><!-- Auth Screen -->
+   <div id="auth-screen" class="h-full w-full flex flex-col"><!-- Auth Header -->
+    <div class="flex-shrink-0 px-6 pt-12 pb-8 text-center safe-area-top">
+     <div class="inline-flex items-center justify-center w-20 h-20 rounded-3xl gradient-bg mb-6 shadow-lg shadow-indigo-500/30">
+      <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+      </svg>
+     </div>
+     <h1 id="app-title" class="font-display text-4xl font-bold gradient-text mb-2">Sandesham</h1>
+     <p id="welcome-text" class="text-slate-400 text-lg">Find Connections</p>
+    </div><!-- Auth Forms Container -->
+    <div class="flex-1 px-6 overflow-y-auto scrollbar-hide"><!-- Login Form -->
+     <div id="login-form" class="glass-card rounded-3xl p-6 mb-6 scale-in">
+      <h2 class="font-display text-xl font-semibold mb-6 text-center">Welcome Back</h2>
+      <div class="space-y-4">
+       <div><label for="login-email" class="block text-sm font-medium text-slate-400 mb-2">Email</label> <input type="email" id="login-email" class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-slate-500" placeholder="your@email.com">
+       </div>
+       <div><label for="login-password" class="block text-sm font-medium text-slate-400 mb-2">Password</label> <input type="password" id="login-password" class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-slate-500" placeholder="••••••••">
+       </div><button id="login-btn" class="btn-primary w-full py-4 rounded-xl font-semibold text-white mt-6"> Sign In </button>
+      </div>
+      <p class="text-center text-slate-400 mt-6">Don't have an account? <button id="show-signup" class="text-indigo-400 font-medium hover:text-indigo-300">Sign Up</button></p>
+     </div><!-- Signup Form (Hidden by default) -->
+     <div id="signup-form" class="glass-card rounded-3xl p-6 mb-6 hidden scale-in">
+      <h2 class="font-display text-xl font-semibold mb-6 text-center">Create Account</h2>
+      <div class="space-y-4">
+       <div><label for="signup-username" class="block text-sm font-medium text-slate-400 mb-2">Username</label> <input type="text" id="signup-username" class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-slate-500" placeholder="unique_username">
+        <p class="text-xs text-slate-500 mt-1">Others will find you by this name</p>
+       </div>
+       <div><label for="signup-email" class="block text-sm font-medium text-slate-400 mb-2">Email</label> <input type="email" id="signup-email" class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-slate-500" placeholder="your@email.com">
+       </div>
+       <div><label for="signup-password" class="block text-sm font-medium text-slate-400 mb-2">Password</label> <input type="password" id="signup-password" class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-slate-500" placeholder="•••   ••••">
+        <p class="text-xs text-slate-500 mt-1">Minimum 6 characters</p>
+       </div><button id="signup-btn" class="btn-primary w-full py-4 rounded-xl font-semibold text-white mt-6"> Create Account </button>
+      </div>
+      <p class="text-center text-slate-400 mt-6">Already have an account? <button id="show-login" class="text-indigo-400 font-medium hover:text-indigo-300">Sign In</button></p>
+     </div>
+    </div><!-- Auth Footer -->
+    <div class="flex-shrink-0 px-6 py-4 text-center safe-area-bottom">
+     <p class="text-xs text-slate-500">🔒 End-to-end privacy • No public profiles</p>
+    </div>
+   </div><!-- Main App Screen (Hidden by default) -->
+   <div id="main-screen" class="h-full w-full flex flex-col hidden"><!-- Header -->
+    <header class="flex-shrink-0 glass-card border-0 border-b border-slate-700/50 px-4 py-3 safe-area-top">
+     <div class="flex items-center justify-between">
+      <div class="flex items-center gap-3">
+       <div class="avatar-ring rounded-full">
+        <div id="user-avatar" class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-display font-bold text-lg">
+         ?
+        </div>
+       </div>
+       <div>
+        <h1 id="header-title" class="font-display font-bold text-lg">Sandesham</h1>
+        <p id="user-display-name" class="text-xs text-slate-400">@username</p>
+       </div>
+      </div>
+      <div class="flex items-center gap-2"><button id="search-user-btn" class="btn-secondary p-2.5 rounded-xl">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg></button> <button id="logout-btn" class="btn-secondary p-2.5 rounded-xl">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+        </svg></button>
+      </div>
+     </div>
+    </header><!-- Tab Content -->
+    <main class="flex-1 overflow-hidden"><!-- Chats Tab -->
+     <div id="chats-tab" class="h-full flex flex-col">
+      <div id="chats-list" class="flex-1 overflow-y-auto scrollbar-hide px-4 py-4 space-y-3"><!-- Empty State -->
+       <div id="chats-empty" class="h-full flex flex-col items-center justify-center text-center px-6">
+        <div class="w-24 h-24 rounded-full bg-slate-800 flex items-center justify-center mb-6">
+         <svg class="w-12 h-12 text-slate-600" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+         </svg>
+        </div>
+        <h3 class="font-display text-xl font-semibold mb-2">No conversations yet</h3>
+        <p class="text-slate-400 mb-6">Search for a username to start chatting</p><button id="start-chat-btn" class="btn-primary px-6 py-3 rounded-xl font-medium"> Find Someone </button>
+       </div><!-- Chat Items will be injected here -->
+      </div>
+     </div><!-- Games Tab -->
+     <div id="games-tab" class="h-full flex flex-col hidden">
+      <div class="flex-1 overflow-y-auto scrollbar-hide px-4 py-4"><!-- Game Invites Section -->
+       <div id="game-invites-section" class="mb-6 hidden">
+        <h3 class="font-display font-semibold text-sm text-slate-400 uppercase tracking-wider mb-3">Pending Invites</h3>
+        <div id="game-invites-list" class="space-y-3"><!-- Invites will be injected here -->
+        </div>
+       </div><!-- Active Games Section -->
+       <div id="active-games-section" class="mb-6 hidden">
+        <h3 class="font-display font-semibold text-sm text-slate-400 uppercase tracking-wider mb-3">Active Games</h3>
+        <div id="active-games-list" class="space-y-3"><!-- Active games will be injected here -->
+        </div>
+       </div><!-- Available Games -->
+       <h3 class="font-display font-semibold text-sm text-slate-400 uppercase tracking-wider mb-3">Choose a Game</h3>
+       <div class="grid grid-cols-2 gap-4"><button class="game-card glass-card rounded-2xl p-4 text-left" data-game="tictactoe">
+         <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mb-3"><span class="text-2xl">#️⃣</span>
+         </div><h4 class="font-display font-semibold mb-1">Tic Tac Toe</h4><p class="text-xs text-slate-400">Classic strategy</p></button> <button class="game-card glass-card rounded-2xl p-4 text-left" data-game="quiz">
+         <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center mb-3"><span class="text-2xl">🧠</span>
+         </div><h4 class="font-display font-semibold mb-1">Quiz Battle</h4><p class="text-xs text-slate-400">Test your knowledge</p></button> <button class="game-card glass-card rounded-2xl p-4 text-left" data-game="truthdare">
+         <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center mb-3"><span class="text-2xl">🎭</span>
+         </div><h4 class="font-display font-semibold mb-1">Truth or Dare</h4><p class="text-xs text-slate-400">Fun challenges</p></button> <button class="game-card glass-card rounded-2xl p-4 text-left" data-game="emoji">
+         <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center mb-3"><span class="text-2xl">😎</span>
+         </div><h4 class="font-display font-semibold mb-1">Emoji Guess</h4><p class="text-xs text-slate-400">Decode the emojis</p></button>
+       </div>
+      </div>
+     </div><!-- Profile Tab -->
+     <div id="profile-tab" class="h-full flex flex-col hidden">
+      <div class="flex-1 overflow-y-auto scrollbar-hide px-4 py-6"><!-- Profile Card -->
+       <div class="glass-card rounded-3xl p-6 text-center mb-6">
+        <div class="avatar-ring rounded-full inline-block mb-4">
+         <div id="profile-avatar" class="w-24 h-24 rounded-full bg-slate-700 flex items-center justify-center font-display font-bold text-4xl">
+          ?
+         </div>
+        </div>
+        <h2 id="profile-username" class="font-display text-2xl font-bold mb-1">@username</h2>
+        <p id="profile-email" class="text-slate-400 text-sm">email@example.com</p>
+       </div><!-- Stats -->
+       <div class="grid grid-cols-3 gap-3 mb-6">
+        <div class="glass-card rounded-2xl p-4 text-center">
+         <p id="stat-chats" class="font-display text-2xl font-bold gradient-text">0</p>
+         <p class="text-xs text-slate-400">Chats</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 text-center">
+         <p id="stat-games" class="font-display text-2xl font-bold gradient-text">0</p>
+         <p class="text-xs text-slate-400">Games</p>
+        </div>
+        <div class="glass-card rounded-2xl p-4 text-center">
+         <p id="stat-wins" class="font-display text-2xl font-bold gradient-text">0</p>
+         <p class="text-xs text-slate-400">Wins</p>
+        </div>
+       </div><!-- Settings -->
+       <div class="space-y-3"><button id="privacy-toggle-btn" class="glass-card rounded-xl p-4 w-full flex items-center justify-between">
+         <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center">
+           <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+           </svg>
+          </div>
+          <div class="text-left"><span class="font-medium block">Profile Visibility</span> <span id="privacy-status" class="text-xs text-slate-400">Public - Anyone can find you</span>
+          </div>
+         </div>
+         <div id="privacy-toggle-switch" class="w-12 h-6 rounded-full bg-emerald-500 relative flex-shrink-0 transition-colors">
+          <div class="absolute w-5 h-5 rounded-full bg-white top-0.5 right-0.5 transition-all"></div>
+         </div></button> <button class="glass-card rounded-xl p-4 w-full flex items-center justify-between">
+         <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center">
+           <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+           </svg>
+          </div><span class="font-medium">Notifications</span>
+         </div>
+         <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+         </svg></button> <button class="glass-card rounded-xl p-4 w-full flex items-center justify-between">
+         <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-slate-700 flex items-center justify-center">
+           <svg class="w-5 h-5 text-slate-300" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+           </svg>
+          </div><span class="font-medium">Privacy</span>
+         </div>
+         <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+         </svg></button> <button id="profile-logout-btn" class="glass-card rounded-xl p-4 w-full flex items-center justify-between text-red-400">
+         <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center">
+           <svg class="w-5 h-5 text-red-400" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+           </svg>
+          </div><span class="font-medium">Sign Out</span>
+         </div></button>
+       </div>
+      </div>
+     </div><!-- Chat View -->
+     <div id="chat-view" class="h-full flex flex-col hidden"><!-- Chat Header -->
+      <div class="flex-shrink-0 glass-card border-0 border-b border-slate-700/50 px-4 py-3">
+       <div class="flex items-center gap-3"><button id="back-to-chats" class="p-2 -ml-2 rounded-xl hover:bg-slate-700/50 transition">
+         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+         </svg></button>
+        <div class="avatar-ring rounded-full">
+         <div id="chat-partner-avatar" class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-display font-bold">
+          ?
+         </div>
+        </div>
+        <div class="flex-1">
+         <h2 id="chat-partner-name" class="font-display font-semibold">Username</h2>
+         <p id="chat-partner-status" class="text-xs text-slate-400">Online</p>
+        </div><button id="invite-game-btn" class="btn-secondary p-2.5 rounded-xl">
+         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+         </svg></button>
+       </div>
+      </div><!-- Messages -->
+      <div id="messages-container" class="flex-1 overflow-y-auto scrollbar-hide px-4 py-4 space-y-3"><!-- Messages will be injected here -->
+      </div><!-- Message Input -->
+      <div class="flex-shrink-0 glass-card border-0 border-t border-slate-700/50 p-3 safe-area-bottom">
+       <div class="flex items-center gap-2"><input type="text" id="message-input" class="input-field flex-1 px-4 py-3 rounded-xl text-white placeholder-slate-500" placeholder="Type a message..."> <button id="send-message-btn" class="btn-primary p-3 rounded-xl">
+         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+         </svg></button>
+       </div>
+      </div>
+     </div><!-- Game View -->
+     <div id="game-view" class="h-full flex flex-col hidden"><!-- Game Header -->
+      <div class="flex-shrink-0 glass-card border-0 border-b border-slate-700/50 px-4 py-3">
+       <div class="flex items-center gap-3"><button id="back-to-games" class="p-2 -ml-2 rounded-xl hover:bg-slate-700/50 transition">
+         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+         </svg></button>
+        <div class="flex-1">
+         <h2 id="game-title" class="font-display font-semibold">Game</h2>
+         <p id="game-opponent" class="text-xs text-slate-400">vs @opponent</p>
+        </div>
+        <div id="game-turn-indicator" class="px-3 py-1 rounded-full text-xs font-medium bg-indigo-500/20 text-indigo-300">
+         Your turn
+        </div>
+       </div>
+      </div><!-- Game Content -->
+      <div id="game-content" class="flex-1 overflow-y-auto scrollbar-hide px-4 py-6"><!-- Game-specific content will be injected here -->
+      </div>
+     </div>
+    </main><!-- Bottom Navigation -->
+    <nav class="flex-shrink-0 glass-card border-0 border-t border-slate-700/50 safe-area-bottom">
+     <div class="relative flex justify-around py-2">
+      <div id="nav-indicator" class="nav-indicator w-16" style="left: calc(16.67% - 32px);"></div><button class="nav-item active flex flex-col items-center py-2 px-6 relative z-10" data-tab="chats">
+       <svg class="nav-icon w-6 h-6 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+       </svg><span class="text-xs mt-1 font-medium">Chats</span> <span id="chat-badge" class="absolute top-1 right-4 w-5 h-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center hidden">0</span> </button> <button class="nav-item flex flex-col items-center py-2 px-6 text-slate-400 relative z-10" data-tab="games">
+       <svg class="nav-icon w-6 h-6 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" /> <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+       </svg><span class="text-xs mt-1 font-medium">Games</span> <span id="game-badge" class="absolute top-1 right-4 w-5 h-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center hidden">0</span> </button> <button class="nav-item flex flex-col items-center py-2 px-6 text-slate-400 relative z-10" data-tab="profile">
+       <svg class="nav-icon w-6 h-6 transition-transform" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+       </svg><span class="text-xs mt-1 font-medium">Profile</span> </button>
+     </div>
+    </nav>
+   </div><!-- Search User Modal -->
+   <div id="search-modal" class="fixed inset-0 z-40 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="search-modal-backdrop"></div>
+    <div class="absolute inset-x-4 top-20 glass-card rounded-3xl p-6 scale-in max-h-96 flex flex-col">
+     <h3 class="font-display text-xl font-semibold mb-4">Find User</h3>
+     <div class="relative mb-4"><input type="text" id="search-username-input" class="input-field w-full px-4 py-3 pl-10 rounded-xl text-white placeholder-slate-500" placeholder="Enter username...">
+      <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+     </div>
+     <div id="search-results" class="flex-1 overflow-y-auto scrollbar-hide">
+      <p class="text-center text-slate-400 py-8">Enter a username to search</p>
+     </div><button id="close-search-modal" class="btn-secondary w-full py-3 rounded-xl font-medium mt-4">Cancel</button>
+    </div>
+   </div><!-- Game Invite Modal -->
+   <div id="game-invite-modal" class="fixed inset-0 z-40 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="game-invite-modal-backdrop"></div>
+    <div class="absolute inset-x-4 top-1/4 glass-card rounded-3xl p-6 scale-in">
+     <h3 class="font-display text-xl font-semibold mb-2">Invite to Game</h3>
+     <p id="game-invite-subtitle" class="text-slate-400 mb-6">Choose a game to play with @user</p>
+     <div class="grid grid-cols-2 gap-3 mb-6"><button class="game-invite-option glass-card rounded-xl p-4 text-center border-2 border-transparent hover:border-indigo-500 transition" data-game="tictactoe"> <span class="text-3xl mb-2 block">#️⃣</span> <span class="text-sm font-medium">Tic Tac Toe</span> </button> <button class="game-invite-option glass-card rounded-xl p-4 text-center border-2 border-transparent hover:border-indigo-500 transition" data-game="quiz"> <span class="text-3xl mb-2 block">🧠</span> <span class="text-sm font-medium">Quiz Battle</span> </button> <button class="game-invite-option glass-card rounded-xl p-4 text-center border-2 border-transparent hover:border-indigo-500 transition" data-game="truthdare"> <span class="text-3xl mb-2 block">🎭</span> <span class="text-sm font-medium">Truth or Dare</span> </button> <button class="game-invite-option glass-card rounded-xl p-4 text-center border-2 border-transparent hover:border-indigo-500 transition" data-game="emoji"> <span class="text-3xl mb-2 block">😎</span> <span class="text-sm font-medium">Emoji Guess</span> </button>
+     </div><button id="close-game-invite-modal" class="btn-secondary w-full py-3 rounded-xl font-medium">Cancel</button>
+    </div>
+   </div><!-- Select Opponent Modal -->
+   <div id="select-opponent-modal" class="fixed inset-0 z-40 hidden">
+    <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" id="select-opponent-modal-backdrop"></div>
+    <div class="absolute inset-x-4 top-20 glass-card rounded-3xl p-6 scale-in max-h-96 flex flex-col">
+     <h3 class="font-display text-xl font-semibold mb-2">Choose Opponent</h3>
+     <p id="select-opponent-game" class="text-slate-400 mb-4">Select someone to play with</p>
+     <div id="opponent-list" class="flex-1 overflow-y-auto scrollbar-hide space-y-2">
+      <p class="text-center text-slate-400 py-8">No contacts yet. Start a chat first!</p>
+     </div><button id="close-select-opponent-modal" class="btn-secondary w-full py-3 rounded-xl font-medium mt-4">Cancel</button>
+    </div>
+   </div>
+  </div>
+  <script>
+        // =====================================
+        // SANDESHAM - FIREBASE CONFIGURATION
+        // =====================================
+        
+        // IMPORTANT: Replace with your Firebase config
+        const firebaseConfig = {
+  apiKey: "AIzaSyAASSjjbduXoOg8GLhck8GyqUJrAfv0gts",
+  authDomain: "sandesham-b092c.firebaseapp.com",
+  projectId: "sandesham-b092c",
+  storageBucket: "sandesham-b092c.firebasestorage.app",
+  messagingSenderId: "914279639541",
+  appId: "1:914279639541:web:05559e8df5f72b018298bc",
+  measurementId: "G-FGNPBSNVW1"
+};
+        
+        // Initialize Firebase
+        let app, auth, db;
+        let isFirebaseInitialized = false;
+        
+        try {
+            app = firebase.initializeApp(firebaseConfig);
+            auth = firebase.auth();
+            db = firebase.firestore();
+            isFirebaseInitialized = true;
+        } catch (error) {
+            console.error('Firebase initialization failed:', error);
+        }
+        
+        // =====================================
+        // APP STATE
+        // =====================================
+        
+        const state = {
+            currentUser: null,
+            currentUsername: null,
+            currentTab: 'chats',
+            currentChatId: null,
+            currentChatPartner: null,
+            currentGameId: null,
+            chats: [],
+            messages: [],
+            games: [],
+            gameInvites: [],
+            unsubscribers: [],
+            lastMessageXP: null
+        };
+        
+        // =====================================
+        // ELEMENT SDK CONFIGURATION
+        // =====================================
+        
+        const defaultConfig = {
+            app_title: 'Sandesham',
+            welcome_message: 'Find Connections',
+            background_color: '#0f172a',
+            surface_color: '#1e293b',
+            text_color: '#f8fafc',
+            primary_color: '#6366f1',
+            secondary_color: '#8b5cf6'
+        };
+        
+        let config = { ...defaultConfig };
+        
+        function applyConfig(cfg) {
+            const title = cfg.app_title || defaultConfig.app_title;
+            const welcome = cfg.welcome_message || defaultConfig.welcome_message;
+            const bgColor = cfg.background_color || defaultConfig.background_color;
+            const surfaceColor = cfg.surface_color || defaultConfig.surface_color;
+            const textColor = cfg.text_color || defaultConfig.text_color;
+            const primaryColor = cfg.primary_color || defaultConfig.primary_color;
+            const secondaryColor = cfg.secondary_color || defaultConfig.secondary_color;
+            
+            // Apply text changes
+            const appTitleEl = document.getElementById('app-title');
+            const welcomeTextEl = document.getElementById('welcome-text');
+            const headerTitleEl = document.getElementById('header-title');
+            
+            if (appTitleEl) appTitleEl.textContent = title;
+            if (welcomeTextEl) welcomeTextEl.textContent = welcome;
+            if (headerTitleEl) headerTitleEl.textContent = title;
+            
+            // Apply colors via CSS variables
+            document.documentElement.style.setProperty('--bg-primary', bgColor);
+            document.documentElement.style.setProperty('--bg-secondary', surfaceColor);
+            document.documentElement.style.setProperty('--accent-primary', primaryColor);
+            document.documentElement.style.setProperty('--accent-secondary', secondaryColor);
+            document.documentElement.style.setProperty('--text-primary', textColor);
+            
+            document.body.style.backgroundColor = bgColor;
+        }
+        
+        // Initialize Element SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange: async (newConfig) => {
+                    config = { ...config, ...newConfig };
+                    applyConfig(config);
+                },
+                mapToCapabilities: (cfg) => ({
+                    recolorables: [
+                        {
+                            get: () => cfg.background_color || defaultConfig.background_color,
+                            set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+                        },
+                        {
+                            get: () => cfg.surface_color || defaultConfig.surface_color,
+                            set: (v) => { cfg.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+                        },
+                        {
+                            get: () => cfg.text_color || defaultConfig.text_color,
+                            set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+                        },
+                        {
+                            get: () => cfg.primary_color || defaultConfig.primary_color,
+                            set: (v) => { cfg.primary_color = v; window.elementSdk.setConfig({ primary_color: v }); }
+                        },
+                        {
+                            get: () => cfg.secondary_color || defaultConfig.secondary_color,
+                            set: (v) => { cfg.secondary_color = v; window.elementSdk.setConfig({ secondary_color: v }); }
+                        }
+                    ],
+                    borderables: [],
+                    fontEditable: undefined,
+                    fontSizeable: undefined
+                }),
+                mapToEditPanelValues: (cfg) => new Map([
+                    ['app_title', cfg.app_title || defaultConfig.app_title],
+                    ['welcome_message', cfg.welcome_message || defaultConfig.welcome_message]
+                ])
+            });
+        }
+        
+        // =====================================
+        // UTILITY FUNCTIONS
+        // =====================================
+        
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-500',
+                error: 'bg-red-500',
+                info: 'bg-indigo-500',
+                warning: 'bg-amber-500'
+            };
+            
+            toast.className = `toast ${colors[type]} text-white px-4 py-3 rounded-xl font-medium shadow-lg`;
+            toast.textContent = message;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        function generateChatId(uid1, uid2) {
+            return [uid1, uid2].sort().join('_');
+        }
+        
+        function formatTime(timestamp) {
+            if (!timestamp) return '';
+            const date = timestamp.toDate ? timestamp.toDate() : new Date(timestamp);
+            const now = new Date();
+            const diff = now - date;
+            
+            if (diff < 60000) return 'Just now';
+            if (diff < 3600000) return `${Math.floor(diff / 60000)}m ago`;
+            if (diff < 86400000) return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            return date.toLocaleDateString([], { month: 'short', day: 'numeric' });
+        }
+        
+        function getInitial(name) {
+            return name ? name.charAt(0).toUpperCase() : '?';
+        }
+        
+        function setLoading(element, loading) {
+            if (loading) {
+                element.disabled = true;
+                element.dataset.originalText = element.textContent;
+                element.innerHTML = `<span class="inline-block animate-spin mr-2">⟳</span> Loading...`;
+            } else {
+                element.disabled = false;
+                element.textContent = element.dataset.originalText || element.textContent;
+            }
+        }
+        
+        // =====================================
+        // AUTHENTICATION
+        // =====================================
+        
+        async function signUp(email, password, username) {
+            if (!isFirebaseInitialized) {
+                showToast('Firebase not configured. Please add your Firebase config.', 'error');
+                return;
+            }
+            
+            try {
+                // Check if username is taken
+                const usernameDoc = await db.collection('usernames').doc(username.toLowerCase()).get();
+                if (usernameDoc.exists) {
+                    showToast('Username already taken', 'error');
+                    return;
+                }
+                
+                // Create user
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                // Create user profile
+                await db.collection('users').doc(user.uid).set({
+                    email: email,
+                    username: username.toLowerCase(),
+                    displayName: username,
+                    isPublic: true,
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                    stats: { chats: 0, games: 0, wins: 0 }
+                });
+                
+                // Create username mapping
+                await db.collection('usernames').doc(username.toLowerCase()).set({
+                    uid: user.uid
+                });
+                
+                showToast('Account created successfully!', 'success');
+            } catch (error) {
+                console.error('Signup error:', error);
+                showToast(error.message, 'error');
+            }
+        }
+        
+        async function signIn(email, password) {
+            if (!isFirebaseInitialized) {
+                showToast('Firebase not configured. Please add your Firebase config.', 'error');
+                return;
+            }
+            
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                showToast('Welcome back!', 'success');
+            } catch (error) {
+                console.error('Login error:', error);
+                showToast(error.message, 'error');
+            }
+        }
+        
+        async function signOut() {
+            try {
+                // Cleanup listeners
+                state.unsubscribers.forEach(unsub => unsub());
+                state.unsubscribers = [];
+                
+                await auth.signOut();
+                showToast('Signed out', 'info');
+            } catch (error) {
+                console.error('Signout error:', error);
+            }
+        }
+        
+        // =====================================
+        // XP & GAMIFICATION
+        // =====================================
+        
+        function addXP(amount, reason) {
+            if (!isFirebaseInitialized || !state.currentUser) return;
+            
+            try {
+                // Update user XP in Firestore
+                db.collection('users').doc(state.currentUser.uid).update({
+                    xp: firebase.firestore.FieldValue.increment(amount)
+                }).catch(err => console.error('XP update error:', err));
+                
+                // Show toast notification
+                showToast(`+${amount} XP: ${reason}`, 'success');
+            } catch (error) {
+                console.error('Add XP error:', error);
+            }
+        }
+        
+        // =====================================
+        // USER SEARCH
+        // =====================================
+        
+        async function togglePrivacy() {
+            if (!isFirebaseInitialized || !state.currentUser) return;
+            
+            try {
+                const userDoc = await db.collection('users').doc(state.currentUser.uid).get();
+                const currentStatus = userDoc.data().isPublic;
+                const newStatus = !currentStatus;
+                
+                await db.collection('users').doc(state.currentUser.uid).update({
+                    isPublic: newStatus
+                });
+                
+                updatePrivacyUI(newStatus);
+                showToast(newStatus ? 'Profile is now Public 🌍' : 'Profile is now Private 🔒', 'success');
+            } catch (error) {
+                console.error('Privacy toggle error:', error);
+                showToast('Failed to update privacy', 'error');
+            }
+        }
+        
+        function updatePrivacyUI(isPublic) {
+            const statusText = document.getElementById('privacy-status');
+            const toggleSwitch = document.getElementById('privacy-toggle-switch');
+            const toggleButton = document.getElementById('privacy-toggle-btn');
+            
+            if (isPublic) {
+                statusText.textContent = 'Public - Anyone can find you';
+                toggleSwitch.className = 'w-12 h-6 rounded-full bg-emerald-500 relative flex-shrink-0 transition-colors';
+                toggleSwitch.innerHTML = '<div class="absolute w-5 h-5 rounded-full bg-white top-0.5 right-0.5 transition-all"></div>';
+            } else {
+                statusText.textContent = 'Private - Hidden from search';
+                toggleSwitch.className = 'w-12 h-6 rounded-full bg-slate-600 relative flex-shrink-0 transition-colors';
+                toggleSwitch.innerHTML = '<div class="absolute w-5 h-5 rounded-full bg-white top-0.5 left-0.5 transition-all"></div>';
+            }
+        }
+        
+        async function searchUser(username) {
+            if (!isFirebaseInitialized || !username.trim()) return null;
+            
+            try {
+                const usernameDoc = await db.collection('usernames').doc(username.toLowerCase()).get();
+                if (!usernameDoc.exists) return null;
+                
+                const uid = usernameDoc.data().uid;
+                if (uid === state.currentUser.uid) return null; // Can't chat with yourself
+                
+                const userDoc = await db.collection('users').doc(uid).get();
+                if (!userDoc.exists) return null;
+                
+                const userData = userDoc.data();
+                
+                // Check if user is private
+                if (userData.isPublic === false) {
+                    return { uid, ...userData, isPrivate: true };
+                }
+                
+                return { uid, ...userData };
+            } catch (error) {
+                console.error('Search error:', error);
+                return null;
+            }
+        }
+        
+        // =====================================
+        // CHAT FUNCTIONS
+        // =====================================
+        
+        async function startChat(partnerUid, partnerUsername) {
+            if (!isFirebaseInitialized) return;
+            
+            const chatId = generateChatId(state.currentUser.uid, partnerUid);
+            
+            try {
+                const chatDoc = await db.collection('chats').doc(chatId).get();
+                
+                if (!chatDoc.exists) {
+                    await db.collection('chats').doc(chatId).set({
+                        participants: [state.currentUser.uid, partnerUid],
+                        participantNames: {
+                            [state.currentUser.uid]: state.currentUsername,
+                            [partnerUid]: partnerUsername
+                        },
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+                        lastMessage: null,
+                        lastMessageTime: null
+                    });
+                    
+                    // Award XP for starting new chat
+                    addXP(10, 'Started new chat');
+                    
+                    // Update user stats
+                    await db.collection('users').doc(state.currentUser.uid).update({
+                        'stats.chats': firebase.firestore.FieldValue.increment(1)
+                    }).catch(err => console.error('Stats error:', err));
+                }
+                
+                openChat(chatId, partnerUid, partnerUsername);
+            } catch (error) {
+                console.error('Start chat error:', error);
+                showToast('Failed to start chat', 'error');
+            }
+        }
+        
+        function openChat(chatId, partnerUid, partnerUsername) {
+            state.currentChatId = chatId;
+            state.currentChatPartner = { uid: partnerUid, username: partnerUsername };
+            
+            // Update UI
+            document.getElementById('chat-partner-name').textContent = `@${partnerUsername}`;
+            document.getElementById('chat-partner-avatar').textContent = getInitial(partnerUsername);
+            
+            // Show chat view
+            document.getElementById('chats-tab').classList.add('hidden');
+            document.getElementById('chat-view').classList.remove('hidden');
+            
+            // Load messages
+            loadMessages(chatId);
+            
+            // Mark messages as read
+            markMessagesAsRead(chatId);
+        }
+        
+        async function markMessagesAsRead(chatId) {
+            if (!isFirebaseInitialized || !state.currentUser) return;
+            
+            try {
+                const messagesRef = db.collection('chats').doc(chatId).collection('messages');
+                const unreadMessages = await messagesRef
+                    .where('senderId', '!=', state.currentUser.uid)
+                    .where('read', '==', false)
+                    .get();
+                
+                if (unreadMessages.empty) return;
+                
+                const batch = db.batch();
+                unreadMessages.docs.forEach(doc => {
+                    batch.update(doc.ref, { read: true });
+                });
+                
+                await batch.commit();
+            } catch (error) {
+                console.error('Mark read error:', error);
+            }
+        }
+        
+        function closeChat() {
+            state.currentChatId = null;
+            state.currentChatPartner = null;
+            
+            document.getElementById('chat-view').classList.add('hidden');
+            document.getElementById('chats-tab').classList.remove('hidden');
+        }
+        
+        function loadMessages(chatId) {
+            const container = document.getElementById('messages-container');
+            
+            // Cleanup previous listener
+            const existingUnsub = state.unsubscribers.find(u => u.name === 'messages');
+            if (existingUnsub) {
+                existingUnsub();
+                state.unsubscribers = state.unsubscribers.filter(u => u.name !== 'messages');
+            }
+            
+            const unsub = db.collection('chats').doc(chatId)
+                .collection('messages')
+                .orderBy('timestamp', 'desc')
+                .limit(50)
+                .onSnapshot(snapshot => {
+                    const messages = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    })).reverse();
+                    
+                    renderMessages(messages);
+                });
+            
+            unsub.name = 'messages';
+            state.unsubscribers.push(unsub);
+        }
+        
+        function renderMessages(messages) {
+            const container = document.getElementById('messages-container');
+            container.innerHTML = '';
+            
+            if (messages.length === 0) {
+                container.innerHTML = `
+                    <div class="h-full flex items-center justify-center">
+                        <div class="text-center">
+                            <p class="text-slate-400">No messages yet</p>
+                            <p class="text-slate-500 text-sm">Say hello! 👋</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+            
+            messages.forEach((msg, index) => {
+                const isSent = msg.senderId === state.currentUser.uid;
+                const div = document.createElement('div');
+                div.className = `flex ${isSent ? 'justify-end' : 'justify-start'} message-enter`;
+                div.style.animationDelay = `${index * 0.05}s`;
+                
+                div.innerHTML = `
+                    <div class="max-w-xs ${isSent ? 'chat-bubble-sent' : 'chat-bubble-received'} px-4 py-2">
+                        <p class="text-sm ${isSent ? 'text-white' : 'text-slate-100'}">${escapeHtml(msg.text)}</p>
+                        <div class="flex items-center justify-end gap-1 mt-1">
+                            <span class="text-xs ${isSent ? 'text-indigo-200' : 'text-slate-400'}">${formatTime(msg.timestamp)}</span>
+                            ${isSent && msg.read ? '<span class="text-xs text-indigo-200">✓✓</span>' : ''}
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(div);
+            });
+            
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        async function sendMessage(text) {
+            if (!isFirebaseInitialized || !state.currentChatId || !text.trim()) return;
+            
+            try {
+                await db.collection('chats').doc(state.currentChatId)
+                    .collection('messages').add({
+                        text: text.trim(),
+                        senderId: state.currentUser.uid,
+                        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                        read: false
+                    });
+                
+                // Update chat preview
+                await db.collection('chats').doc(state.currentChatId).update({
+                    lastMessage: text.trim(),
+                    lastMessageTime: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                // Award small XP for messages (throttled to avoid spam)
+                if (!state.lastMessageXP || Date.now() - state.lastMessageXP > 60000) {
+                    addXP(1, 'Sent message');
+                    state.lastMessageXP = Date.now();
+                }
+            } catch (error) {
+                console.error('Send message error:', error);
+                showToast('Failed to send message', 'error');
+            }
+        }
+        
+        function loadChats() {
+            if (!isFirebaseInitialized || !state.currentUser) return;
+            
+            const unsub = db.collection('chats')
+                .where('participants', 'array-contains', state.currentUser.uid)
+                .orderBy('lastMessageTime', 'desc')
+                .onSnapshot(snapshot => {
+                    const chats = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+                    
+                    state.chats = chats;
+                    renderChatsList(chats);
+                });
+            
+            state.unsubscribers.push(unsub);
+        }
+        
+        function renderChatsList(chats) {
+            const container = document.getElementById('chats-list');
+            const emptyState = document.getElementById('chats-empty');
+            
+            if (chats.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            
+            emptyState.classList.add('hidden');
+            
+            // Clear existing items except empty state
+            Array.from(container.children).forEach(child => {
+                if (child.id !== 'chats-empty') child.remove();
+            });
+            
+            chats.forEach(chat => {
+                const partnerId = chat.participants.find(p => p !== state.currentUser.uid);
+                const partnerName = chat.participantNames[partnerId];
+                
+                const div = document.createElement('button');
+                div.className = 'w-full glass-card rounded-2xl p-4 flex items-center gap-3 hover:bg-slate-700/50 transition fade-in';
+                div.onclick = () => openChat(chat.id, partnerId, partnerName);
+                
+                div.innerHTML = `
+                    <div class="avatar-ring rounded-full flex-shrink-0">
+                        <div class="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center font-display font-bold text-lg">
+                            ${getInitial(partnerName)}
+                        </div>
+                    </div>
+                    <div class="flex-1 text-left min-w-0">
+                        <div class="flex items-center justify-between mb-1">
+                            <h3 class="font-display font-semibold truncate">@${partnerName}</h3>
+                            <span class="text-xs text-slate-400 flex-shrink-0">${formatTime(chat.lastMessageTime)}</span>
+                        </div>
+                        <p class="text-sm text-slate-400 truncate">${chat.lastMessage || 'No messages yet'}</p>
+                    </div>
+                `;
+                
+                container.appendChild(div);
+            });
+        }
+        
+        // =====================================
+        // GAME FUNCTIONS
+        // =====================================
+        
+        async function sendGameInvite(gameType, opponentUid, opponentUsername) {
+            if (!isFirebaseInitialized) return;
+            
+            try {
+                await db.collection('gameInvites').add({
+                    gameType,
+                    fromUid: state.currentUser.uid,
+                    fromUsername: state.currentUsername,
+                    toUid: opponentUid,
+                    toUsername: opponentUsername,
+                    status: 'pending',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                showToast(`Game invite sent to @${opponentUsername}!`, 'success');
+            } catch (error) {
+                console.error('Game invite error:', error);
+                showToast('Failed to send invite', 'error');
+            }
+        }
+        
+        async function acceptGameInvite(invite) {
+            if (!isFirebaseInitialized) return;
+            
+            try {
+                // Create game
+                const gameRef = await db.collection('games').add({
+                    type: invite.gameType,
+                    players: [invite.fromUid, invite.toUid],
+                    playerNames: {
+                        [invite.fromUid]: invite.fromUsername,
+                        [invite.toUid]: invite.toUsername
+                    },
+                    currentTurn: invite.fromUid,
+                    status: 'playing',
+                    state: getInitialGameState(invite.gameType),
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                
+                // Update invite
+                await db.collection('gameInvites').doc(invite.id).update({
+                    status: 'accepted',
+                    gameId: gameRef.id
+                });
+                
+                showToast('Game started!', 'success');
+                openGame(gameRef.id);
+            } catch (error) {
+                console.error('Accept invite error:', error);
+                showToast('Failed to start game', 'error');
+            }
+        }
+        
+        async function rejectGameInvite(inviteId) {
+            if (!isFirebaseInitialized) return;
+            
+            try {
+                await db.collection('gameInvites').doc(inviteId).update({
+                    status: 'rejected'
+                });
+                showToast('Invite declined', 'info');
+            } catch (error) {
+                console.error('Reject invite error:', error);
+            }
+        }
+        
+        function getInitialGameState(gameType) {
+            switch (gameType) {
+                case 'tictactoe':
+                    return { board: Array(9).fill(null), winner: null };
+                case 'quiz':
+                    return { 
+                        currentQuestion: 0, 
+                        scores: {}, 
+                        questions: getQuizQuestions() 
+                    };
+                case 'truthdare':
+                    return { 
+                        currentChallenge: null, 
+                        completed: [] 
+                    };
+                case 'emoji':
+                    return { 
+                        currentRound: 0, 
+                        scores: {}, 
+                        puzzles: getEmojiPuzzles() 
+                    };
+                default:
+                    return {};
+            }
+        }
+        
+        function getQuizQuestions() {
+            return [
+                { q: "What is the capital of France?", a: ["Paris", "London", "Berlin", "Madrid"], correct: 0 },
+                { q: "Which planet is known as the Red Planet?", a: ["Venus", "Mars", "Jupiter", "Saturn"], correct: 1 },
+                { q: "What year did WW2 end?", a: ["1943", "1944", "1945", "1946"], correct: 2 },
+                { q: "Who painted the Mona Lisa?", a: ["Van Gogh", "Da Vinci", "Picasso", "Monet"], correct: 1 },
+                { q: "What is the largest ocean?", a: ["Atlantic", "Indian", "Arctic", "Pacific"], correct: 3 }
+            ];
+        }
+        
+        function getEmojiPuzzles() {
+            return [
+                { emoji: "🎬🦁👑", answer: "the lion king" },
+                { emoji: "🧙💍🌋", answer: "lord of the rings" },
+                { emoji: "🦇🃏", answer: "batman" },
+                { emoji: "❄️👸🎵", answer: "frozen" },
+                { emoji: "🕷️👨", answer: "spiderman" }
+            ];
+        }
+        
+        function getTruthOrDare() {
+            const truths = [
+                "What's your most embarrassing moment?",
+                "What's a secret you've never told anyone?",
+                "Who was your first crush?",
+                "What's your biggest fear?",
+                "What's the worst lie you've told?"
+            ];
+            const dares = [
+                "Do your best celebrity impression",
+                "Share your most recent selfie",
+                "Tell a joke",
+                "Describe your dream vacation",
+                "Share something you're proud of"
+            ];
+            const type = Math.random() > 0.5 ? 'truth' : 'dare';
+            const items = type === 'truth' ? truths : dares;
+            return { type, text: items[Math.floor(Math.random() * items.length)] };
+        }
+        
+        function loadGameInvites() {
+            if (!isFirebaseInitialized || !state.currentUser) return;
+            
+            const unsub = db.collection('gameInvites')
+                .where('toUid', '==', state.currentUser.uid)
+                .where('status', '==', 'pending')
+                .onSnapshot(snapshot => {
+                    const invites = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+                    
+                    state.gameInvites = invites;
+                    renderGameInvites(invites);
+                    updateGameBadge(invites.length);
+                });
+            
+            state.unsubscribers.push(unsub);
+        }
+        
+        function renderGameInvites(invites) {
+            const section = document.getElementById('game-invites-section');
+            const list = document.getElementById('game-invites-list');
+            
+            if (invites.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+            
+            section.classList.remove('hidden');
+            list.innerHTML = '';
+            
+            invites.forEach(invite => {
+                const gameNames = {
+                    tictactoe: 'Tic Tac Toe',
+                    quiz: 'Quiz Battle',
+                    truthdare: 'Truth or Dare',
+                    emoji: 'Emoji Guess'
+                };
+                
+                const div = document.createElement('div');
+                div.className = 'glass-card rounded-xl p-4 fade-in';
+                div.innerHTML = `
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <p class="font-semibold">@${invite.fromUsername}</p>
+                            <p class="text-sm text-slate-400">wants to play ${gameNames[invite.gameType]}</p>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button class="btn-primary flex-1 py-2 rounded-lg text-sm font-medium accept-invite" data-id="${invite.id}">Accept</button>
+                        <button class="btn-secondary flex-1 py-2 rounded-lg text-sm font-medium reject-invite" data-id="${invite.id}">Decline</button>
+                    </div>
+                `;
+                
+                list.appendChild(div);
+            });
+            
+            // Add event listeners
+            list.querySelectorAll('.accept-invite').forEach(btn => {
+                btn.onclick = () => {
+                    const invite = invites.find(i => i.id === btn.dataset.id);
+                    if (invite) acceptGameInvite(invite);
+                };
+            });
+            
+            list.querySelectorAll('.reject-invite').forEach(btn => {
+                btn.onclick = () => rejectGameInvite(btn.dataset.id);
+            });
+        }
+        
+        function loadActiveGames() {
+            if (!isFirebaseInitialized || !state.currentUser) return;
+            
+            const unsub = db.collection('games')
+                .where('players', 'array-contains', state.currentUser.uid)
+                .where('status', '==', 'playing')
+                .onSnapshot(snapshot => {
+                    const games = snapshot.docs.map(doc => ({
+                        id: doc.id,
+                        ...doc.data()
+                    }));
+                    
+                    state.games = games;
+                    renderActiveGames(games);
+                });
+            
+            state.unsubscribers.push(unsub);
+        }
+        
+        function renderActiveGames(games) {
+            const section = document.getElementById('active-games-section');
+            const list = document.getElementById('active-games-list');
+            
+            if (games.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+            
+            section.classList.remove('hidden');
+            list.innerHTML = '';
+            
+            games.forEach(game => {
+                const opponentId = game.players.find(p => p !== state.currentUser.uid);
+                const opponentName = game.playerNames[opponentId];
+                const isYourTurn = game.currentTurn === state.currentUser.uid;
+                
+                const gameNames = {
+                    tictactoe: 'Tic Tac Toe',
+                    quiz: 'Quiz Battle',
+                    truthdare: 'Truth or Dare',
+                    emoji: 'Emoji Guess'
+                };
+                
+                const div = document.createElement('button');
+                div.className = 'w-full glass-card rounded-xl p-4 flex items-center gap-3 hover:bg-slate-700/50 transition fade-in';
+                div.onclick = () => openGame(game.id);
+                
+                div.innerHTML = `
+                    <div class="w-12 h-12 rounded-xl gradient-bg flex items-center justify-center flex-shrink-0">
+                        <span class="text-xl">${game.type === 'tictactoe' ? '#️⃣' : game.type === 'quiz' ? '🧠' : game.type === 'truthdare' ? '🎭' : '😎'}</span>
+                    </div>
+                    <div class="flex-1 text-left">
+                        <p class="font-semibold">${gameNames[game.type]}</p>
+                        <p class="text-sm text-slate-400">vs @${opponentName}</p>
+                    </div>
+                    ${isYourTurn ? '<span class="px-2 py-1 rounded-full text-xs bg-emerald-500/20 text-emerald-300">Your turn</span>' : '<span class="px-2 py-1 rounded-full text-xs bg-slate-600 text-slate-300">Waiting</span>'}
+                `;
+                
+                list.appendChild(div);
+            });
+        }
+        
+        function updateGameBadge(count) {
+            const badge = document.getElementById('game-badge');
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+        
+        function openGame(gameId) {
+            state.currentGameId = gameId;
+            
+            // Show game view
+            document.getElementById('games-tab').classList.add('hidden');
+            document.getElementById('game-view').classList.remove('hidden');
+            
+            // Listen to game updates
+            const existingUnsub = state.unsubscribers.find(u => u.name === 'currentGame');
+            if (existingUnsub) {
+                existingUnsub();
+                state.unsubscribers = state.unsubscribers.filter(u => u.name !== 'currentGame');
+            }
+            
+            const unsub = db.collection('games').doc(gameId)
+                .onSnapshot(snapshot => {
+                    if (!snapshot.exists) return;
+                    const game = { id: snapshot.id, ...snapshot.data() };
+                    renderGame(game);
+                });
+            
+            unsub.name = 'currentGame';
+            state.unsubscribers.push(unsub);
+        }
+        
+        function closeGame() {
+            state.currentGameId = null;
+            document.getElementById('game-view').classList.add('hidden');
+            document.getElementById('games-tab').classList.remove('hidden');
+        }
+        
+        function renderGame(game) {
+            const gameNames = {
+                tictactoe: 'Tic Tac Toe',
+                quiz: 'Quiz Battle',
+                truthdare: 'Truth or Dare',
+                emoji: 'Emoji Guess'
+            };
+            
+            const opponentId = game.players.find(p => p !== state.currentUser.uid);
+            const opponentName = game.playerNames[opponentId];
+            const isYourTurn = game.currentTurn === state.currentUser.uid;
+            
+            document.getElementById('game-title').textContent = gameNames[game.type];
+            document.getElementById('game-opponent').textContent = `vs @${opponentName}`;
+            
+            const turnIndicator = document.getElementById('game-turn-indicator');
+            if (game.status === 'finished') {
+                turnIndicator.textContent = 'Game Over';
+                turnIndicator.className = 'px-3 py-1 rounded-full text-xs font-medium bg-slate-600 text-slate-300';
+            } else {
+                turnIndicator.textContent = isYourTurn ? 'Your turn' : 'Their turn';
+                turnIndicator.className = `px-3 py-1 rounded-full text-xs font-medium ${isYourTurn ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`;
+            }
+            
+            const container = document.getElementById('game-content');
+            
+            switch (game.type) {
+                case 'tictactoe':
+                    renderTicTacToe(container, game);
+                    break;
+                case 'quiz':
+                    renderQuizBattle(container, game);
+                    break;
+                case 'truthdare':
+                    renderTruthOrDare(container, game);
+                    break;
+                case 'emoji':
+                    renderEmojiGuess(container, game);
+                    break;
+            }
+        }
+        
+        // =====================================
+        // TIC TAC TOE GAME
+        // =====================================
+        
+        function renderTicTacToe(container, game) {
+            const { board, winner } = game.state;
+            const isYourTurn = game.currentTurn === state.currentUser.uid;
+            const playerIndex = game.players.indexOf(state.currentUser.uid);
+            const yourSymbol = playerIndex === 0 ? 'X' : 'O';
+            
+            let statusText = '';
+            if (winner === 'draw') {
+                statusText = "It's a draw!";
+            } else if (winner) {
+                const winnerName = game.playerNames[winner];
+                statusText = winner === state.currentUser.uid ? '🎉 You won!' : `@${winnerName} won!`;
+            } else {
+                statusText = isYourTurn ? `Your turn (${yourSymbol})` : 'Waiting for opponent...';
+            }
+            
+            container.innerHTML = `
+                <div class="flex flex-col items-center">
+                    <p class="text-lg font-medium mb-6">${statusText}</p>
+                    
+                    <div class="grid grid-cols-3 gap-2 mb-6">
+                        ${board.map((cell, i) => `
+                            <button 
+                                class="w-20 h-20 glass-card rounded-xl flex items-center justify-center text-4xl font-bold tic-cell ${cell ? 'disabled' : ''} ${cell === 'X' ? 'text-indigo-400' : 'text-purple-400'}"
+                                data-index="${i}"
+                                ${cell || winner || !isYourTurn ? 'disabled' : ''}
+                            >
+                                ${cell || ''}
+                            </button>
+                        `).join('')}
+                    </div>
+                    
+                    ${winner ? `
+                        <button id="new-game-btn" class="btn-primary px-6 py-3 rounded-xl font-medium">
+                            Play Again
+                        </button>
+                    ` : ''}
+                </div>
+            `;
+            
+            // Add click handlers
+            container.querySelectorAll('.tic-cell').forEach(cell => {
+                cell.onclick = () => {
+                    if (!cell.disabled) {
+                        makeTicTacToeMove(game.id, parseInt(cell.dataset.index), yourSymbol);
+                    }
+                };
+            });
+            
+            const newGameBtn = container.querySelector('#new-game-btn');
+            if (newGameBtn) {
+                newGameBtn.onclick = () => resetTicTacToe(game.id);
+            }
+        }
+        
+        async function makeTicTacToeMove(gameId, index, symbol) {
+            if (!isFirebaseInitialized) return;
+            
+            try {
+                const gameDoc = await db.collection('games').doc(gameId).get();
+                const game = gameDoc.data();
+                
+                const newBoard = [...game.state.board];
+                newBoard[index] = symbol;
+                
+                // Check winner
+                const winner = checkTicTacToeWinner(newBoard, game);
+                const nextTurn = game.players.find(p => p !== state.currentUser.uid);
+                
+                await db.collection('games').doc(gameId).update({
+                    'state.board': newBoard,
+                    'state.winner': winner,
+                    currentTurn: winner ? null : nextTurn,
+                    status: winner ? 'finished' : 'playing'
+                });
+            } catch (error) {
+                console.error('Move error:', error);
+                showToast('Failed to make move', 'error');
+            }
+        }
+        
+        function checkTicTacToeWinner(board, game) {
+            const lines = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+            
+            for (const [a, b, c] of lines) {
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    const winnerId = board[a] === 'X' ? game.players[0] : game.players[1];
+                    
+                    // Award XP to winner
+                    if (winnerId === state.currentUser.uid) {
+                        addXP(50, 'Won Tic Tac Toe!');
+                    }
+                    
+                    // Update stats
+                    if (isFirebaseInitialized) {
+                        db.collection('users').doc(winnerId).update({
+                            'stats.wins': firebase.firestore.FieldValue.increment(1),
+                            'stats.games': firebase.firestore.FieldValue.increment(1)
+                        }).catch(err => console.error('Stats update error:', err));
+                    }
+                    
+                    return winnerId;
+                }
+            }
+            
+            if (board.every(cell => cell)) return 'draw';
+            return null;
+        }
+        
+        async function resetTicTacToe(gameId) {
+            if (!isFirebaseInitialized) return;
+            
+            try {
+                const gameDoc = await db.collection('games').doc(gameId).get();
+                const game = gameDoc.data();
+                
+                await db.collection('games').doc(gameId).update({
+                    'state.board': Array(9).fill(null),
+                    'state.winner': null,
+                    currentTurn: game.players[0],
+                    status: 'playing'
+                });
+            } catch (error) {
+                console.error('Reset error:', error);
+            }
+        }
+        
+        // =====================================
+        // QUIZ BATTLE GAME
+        // =====================================
+        
+        function renderQuizBattle(container, game) {
+            const { currentQuestion, scores, questions } = game.state;
+            const isYourTurn = game.currentTurn === state.currentUser.uid;
+            
+            if (currentQuestion >= questions.length) {
+                // Game over
+                const yourScore = scores[state.currentUser.uid] || 0;
+                const opponentId = game.players.find(p => p !== state.currentUser.uid);
+                const opponentScore = scores[opponentId] || 0;
+                
+                // Award XP based on performance
+                if (yourScore > opponentScore) {
+                    addXP(30, 'Won Quiz Battle!');
+                } else if (yourScore === opponentScore) {
+                    addXP(10, 'Quiz Battle Tie');
+                }
+                
+                container.innerHTML = `
+                    <div class="text-center">
+                        <h3 class="font-display text-2xl font-bold mb-4">Game Over!</h3>
+                        <div class="glass-card rounded-2xl p-6 mb-6">
+                            <div class="flex justify-around items-center">
+                                <div class="text-center">
+                                    <p class="text-3xl font-bold gradient-text">${yourScore}</p>
+                                    <p class="text-slate-400">You</p>
+                                </div>
+                                <div class="text-2xl">VS</div>
+                                <div class="text-center">
+                                    <p class="text-3xl font-bold text-purple-400">${opponentScore}</p>
+                                    <p class="text-slate-400">@${game.playerNames[opponentId]}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xl mb-6">${yourScore > opponentScore ? '🎉 You won!' : yourScore < opponentScore ? 'Better luck next time!' : "It's a tie!"}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const question = questions[currentQuestion];
+            
+            container.innerHTML = `
+                <div class="text-center">
+                    <p class="text-sm text-slate-400 mb-2">Question ${currentQuestion + 1} of ${questions.length}</p>
+                    <div class="glass-card rounded-2xl p-6 mb-6">
+                        <h3 class="font-display text-xl font-semibold mb-6">${question.q}</h3>
+                        <div class="grid grid-cols-1 gap-3">
+                            ${question.a.map((answer, i) => `
+                                <button 
+                                    class="quiz-answer btn-secondary py-4 px-6 rounded-xl text-left font-medium ${!isYourTurn ? 'opacity-50' : ''}"
+                                    data-index="${i}"
+                                    ${!isYourTurn ? 'disabled' : ''}
+                                >
+                                    ${answer}
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <p class="text-slate-400">${isYourTurn ? 'Your turn to answer!' : 'Waiting for opponent...'}</p>
+                </div>
+            `;
+            
+            container.querySelectorAll('.quiz-answer').forEach(btn => {
+                btn.onclick = () => {
+                    if (!btn.disabled) {
+                        answerQuiz(game.id, parseInt(btn.dataset.index));
+                    }
+                };
+            });
+        }
+        
+        async function answerQuiz(gameId, answerIndex) {
+            if (!isFirebaseInitialized) return;
+            
+            try {
+                const gameDoc = await db.collection('games').doc(gameId).get();
+                const game = gameDoc.data();
+                const { currentQuestion, scores, questions } = game.state;
+                const question = questions[currentQuestion];
+                
+                const newScores = { ...scores };
+                if (answerIndex === question.correct) {
+                    newScores[state.currentUser.uid] = (newScores[state.currentUser.uid] || 0) + 1;
+                }
+                
+                const nextQuestion = currentQuestion + 1;
+                const nextTurn = game.players.find(p => p !== state.currentUser.uid);
+                
+                await db.collection('games').doc(gameId).update({
+                    'state.currentQuestion': nextQuestion,
+                    'state.scores': newScores,
+                    currentTurn: nextQuestion >= questions.length ? null : nextTurn,
+                    status: nextQuestion >= questions.length ? 'finished' : 'playing'
+                });
+            } catch (error) {
+                console.error('Answer error:', error);
+            }
+        }
+        
+        // =====================================
+        // TRUTH OR DARE GAME
+        // =====================================
+        
+        function renderTruthOrDare(container, game) {
+            const { currentChallenge, completed } = game.state;
+            const isYourTurn = game.currentTurn === state.currentUser.uid;
+            
+            if (currentChallenge) {
+                container.innerHTML = `
+                    <div class="text-center">
+                        <div class="w-20 h-20 rounded-full ${currentChallenge.type === 'truth' ? 'bg-blue-500/20' : 'bg-pink-500/20'} flex items-center justify-center mx-auto mb-6">
+                            <span class="text-4xl">${currentChallenge.type === 'truth' ? '🤔' : '😈'}</span>
+                        </div>
+                        <h3 class="font-display text-2xl font-bold mb-2 capitalize">${currentChallenge.type}!</h3>
+                        <div class="glass-card rounded-2xl p-6 mb-6">
+                            <p class="text-lg">${currentChallenge.text}</p>
+                        </div>
+                        ${isYourTurn ? `
+                            <button id="complete-challenge" class="btn-primary px-8 py-4 rounded-xl font-medium">
+                                ✓ Done!
+                            </button>
+                        ` : `
+                            <p class="text-slate-400">Waiting for @${game.playerNames[game.currentTurn]} to complete...</p>
+                        `}
+                    </div>
+                `;
+                
+                const completeBtn = container.querySelector('#complete-challenge');
+                if (completeBtn) {
+                    completeBtn.onclick = () => completeTruthOrDare(game.id);
+                }
+            } else {
+                container.innerHTML = `
+                    <div class="text-center">
+                        <p class="text-slate-400 mb-6">${completed.length} challenges completed</p>
+                        ${isYourTurn ? `
+                            <div class="space-y-4">
+                                <button id="pick-truth" class="btn-secondary w-full py-6 rounded-2xl">
+                                    <span class="text-3xl block mb-2">🤔</span>
+                                    <span class="font-display font-semibold text-lg">Truth</span>
+                                </button>
+                                <button id="pick-dare" class="btn-secondary w-full py-6 rounded-2xl">
+                                    <span class="text-3xl block mb-2">😈</span>
+                                    <span class="font-display font-semibold text-lg">Dare</span>
+                                </button>
+                            </div>
+                        ` : `
+                            <p class="text-slate-400">Waiting for @${game.playerNames[game.currentTurn]} to pick...</p>
+                        `}
+                    </div>
+                `;
+                
+                const truthBtn = container.querySelector('#pick-truth');
+                const dareBtn = container.querySelector('#pick-dare');
+                
+                if (truthBtn) truthBtn.onclick = () => pickTruthOrDare(game.id, 'truth');
+                if (dareBtn) dareBtn.onclick = () => pickTruthOrDare(game.id, 'dare');
+            }
+        }
+        
+        async function pickTruthOrDare(gameId, type) {
+            if (!isFirebaseInitialized) return;
+            
+            try {
+                const challenge = getTruthOrDare();
+                challenge.type = type;
+                
+                await db.collection('games').doc(gameId).update({
+                    'state.currentChallenge': challenge
+                });
+            } catch (error) {
+                console.error('Pick error:', error);
+            }
+        }
+        
+        async function completeTruthOrDare(gameId) {
+            if (!isFirebaseInitialized) return;
+            
+            try {
+                const gameDoc = await db.collection('games').doc(gameId).get();
+                const game = gameDoc.data();
+                
+                const newCompleted = [...game.state.completed, game.state.currentChallenge];
+                const nextTurn = game.players.find(p => p !== state.currentUser.uid);
+                
+                await db.collection('games').doc(gameId).update({
+                    'state.currentChallenge': null,
+                    'state.completed': newCompleted,
+                    currentTurn: nextTurn
+                });
+            } catch (error) {
+                console.error('Complete error:', error);
+            }
+        }
+        
+        // =====================================
+        // EMOJI GUESS GAME
+        // =====================================
+        
+        function renderEmojiGuess(container, game) {
+            const { currentRound, scores, puzzles } = game.state;
+            const isYourTurn = game.currentTurn === state.currentUser.uid;
+            
+            if (currentRound >= puzzles.length) {
+                const yourScore = scores[state.currentUser.uid] || 0;
+                const opponentId = game.players.find(p => p !== state.currentUser.uid);
+                const opponentScore = scores[opponentId] || 0;
+                
+                // Award XP based on performance
+                if (yourScore > opponentScore) {
+                    addXP(40, 'Won Emoji Guess!');
+                } else if (yourScore === opponentScore) {
+                    addXP(15, 'Emoji Guess Tie');
+                }
+                
+                container.innerHTML = `
+                    <div class="text-center">
+                        <h3 class="font-display text-2xl font-bold mb-4">Game Over!</h3>
+                        <div class="glass-card rounded-2xl p-6 mb-6">
+                            <div class="flex justify-around items-center">
+                                <div class="text-center">
+                                    <p class="text-3xl font-bold gradient-text">${yourScore}</p>
+                                    <p class="text-slate-400">You</p>
+                                </div>
+                                <div class="text-2xl">VS</div>
+                                <div class="text-center">
+                                    <p class="text-3xl font-bold text-purple-400">${opponentScore}</p>
+                                    <p class="text-slate-400">@${game.playerNames[opponentId]}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="text-xl">${yourScore > opponentScore ? '🎉 You won!' : yourScore < opponentScore ? 'Better luck next time!' : "It's a tie!"}</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const puzzle = puzzles[currentRound];
+            
+            container.innerHTML = `
+                <div class="text-center">
+                    <p class="text-sm text-slate-400 mb-2">Round ${currentRound + 1} of ${puzzles.length}</p>
+                    <div class="glass-card rounded-2xl p-8 mb-6">
+                        <p class="text-6xl mb-4">${puzzle.emoji}</p>
+                        <p class="text-slate-400">Guess the movie!</p>
+                    </div>
+                    ${isYourTurn ? `
+                        <input type="text" id="emoji-guess-input" class="input-field w-full px-4 py-3 rounded-xl text-white placeholder-slate-500 mb-4" placeholder="Type your answer...">
+                        <button id="submit-emoji-guess" class="btn-primary w-full py-3 rounded-xl font-medium">
+                            Submit Guess
+                        </button>
+                    ` : `
+                        <p class="text-slate-400">Waiting for @${game.playerNames[game.currentTurn]} to guess...</p>
+                    `}
+                </div>
+            `;
+            
+            const submitBtn = container.querySelector('#submit-emoji-guess');
+            const input = container.querySelector('#emoji-guess-input');
+            
+            if (submitBtn && input) {
+                submitBtn.onclick = () => submitEmojiGuess(game.id, input.value);
+                input.onkeypress = (e) => {
+                    if (e.key === 'Enter') submitEmojiGuess(game.id, input.value);
+                };
+            }
+        }
+        
+        async function submitEmojiGuess(gameId, guess) {
+            if (!isFirebaseInitialized || !guess.trim()) return;
+            
+            try {
+                const gameDoc = await db.collection('games').doc(gameId).get();
+                const game = gameDoc.data();
+                const { currentRound, scores, puzzles } = game.state;
+                const puzzle = puzzles[currentRound];
+                
+                const isCorrect = guess.toLowerCase().trim().includes(puzzle.answer.toLowerCase());
+                
+                const newScores = { ...scores };
+                if (isCorrect) {
+                    newScores[state.currentUser.uid] = (newScores[state.currentUser.uid] || 0) + 1;
+                    showToast('Correct! 🎉', 'success');
+                } else {
+                    showToast(`Wrong! It was: ${puzzle.answer}`, 'error');
+                }
+                
+                const nextRound = currentRound + 1;
+                const nextTurn = game.players.find(p => p !== state.currentUser.uid);
+                
+                await db.collection('games').doc(gameId).update({
+                    'state.currentRound': nextRound,
+                    'state.scores': newScores,
+                    currentTurn: nextRound >= puzzles.length ? null : nextTurn,
+                    status: nextRound >= puzzles.length ? 'finished' : 'playing'
+                });
+            } catch (error) {
+                console.error('Guess error:', error);
+            }
+        }
+        
+        // =====================================
+        // UI HANDLERS
+        // =====================================
+        
+        function showAuthScreen() {
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('main-screen').classList.add('hidden');
+        }
+        
+        function showMainScreen() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('main-screen').classList.remove('hidden');
+        }
+        
+        function switchTab(tabName) {
+            state.currentTab = tabName;
+            
+            // Update nav items
+            document.querySelectorAll('.nav-item').forEach(item => {
+                const isActive = item.dataset.tab === tabName;
+                item.classList.toggle('active', isActive);
+                item.classList.toggle('text-slate-400', !isActive);
+            });
+            
+            // Update indicator position
+            const indicator = document.getElementById('nav-indicator');
+            const positions = { chats: '16.67%', games: '50%', profile: '83.33%' };
+            indicator.style.left = `calc(${positions[tabName]} - 32px)`;
+            
+            // Show/hide tabs
+            document.getElementById('chats-tab').classList.toggle('hidden', tabName !== 'chats');
+            document.getElementById('games-tab').classList.toggle('hidden', tabName !== 'games');
+            document.getElementById('profile-tab').classList.toggle('hidden', tabName !== 'profile');
+            
+            // Hide subviews
+            document.getElementById('chat-view').classList.add('hidden');
+            document.getElementById('game-view').classList.add('hidden');
+        }
+        
+        function updateUserProfile(user, userData) {
+            const username = userData.username || 'user';
+            const initial = getInitial(username);
+            
+            state.currentUsername = username;
+            
+            document.getElementById('user-avatar').textContent = initial;
+            document.getElementById('user-display-name').textContent = `@${username}`;
+            document.getElementById('profile-avatar').textContent = initial;
+            document.getElementById('profile-username').textContent = `@${username}`;
+            document.getElementById('profile-email').textContent = user.email;
+            
+            if (userData.stats) {
+                document.getElementById('stat-chats').textContent = userData.stats.chats || 0;
+                document.getElementById('stat-games').textContent = userData.stats.games || 0;
+                document.getElementById('stat-wins').textContent = userData.stats.wins || 0;
+            }
+            
+            // Update privacy toggle
+            const isPublic = userData.isPublic !== undefined ? userData.isPublic : true;
+            updatePrivacyUI(isPublic);
+        }
+        
+        // =====================================
+        // EVENT LISTENERS
+        // =====================================
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Apply initial config
+            applyConfig(config);
+            
+            // Auth form toggles
+            document.getElementById('show-signup').onclick = () => {
+                document.getElementById('login-form').classList.add('hidden');
+                document.getElementById('signup-form').classList.remove('hidden');
+            };
+            
+            document.getElementById('show-login').onclick = () => {
+                document.getElementById('signup-form').classList.add('hidden');
+                document.getElementById('login-form').classList.remove('hidden');
+            };
+            
+            // Login
+            document.getElementById('login-btn').onclick = async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('login-email').value;
+                const password = document.getElementById('login-password').value;
+                
+                if (!email || !password) {
+                    showToast('Please fill in all fields', 'warning');
+                    return;
+                }
+                
+                const btn = document.getElementById('login-btn');
+                setLoading(btn, true);
+                await signIn(email, password);
+                setLoading(btn, false);
+            };
+            
+            // Login on Enter key
+            document.getElementById('login-password').onkeypress = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('login-btn').click();
+                }
+            };
+            
+            // Signup
+            document.getElementById('signup-btn').onclick = async (e) => {
+                e.preventDefault();
+                const username = document.getElementById('signup-username').value;
+                const email = document.getElementById('signup-email').value;
+                const password = document.getElementById('signup-password').value;
+                
+                if (!username || !email || !password) {
+                    showToast('Please fill in all fields', 'warning');
+                    return;
+                }
+                
+                if (username.length < 3) {
+                    showToast('Username must be at least 3 characters', 'warning');
+                    return;
+                }
+                
+                if (!/^[a-zA-Z0-9_]+$/.test(username)) {
+                    showToast('Username can only contain letters, numbers, and underscores', 'warning');
+                    return;
+                }
+                
+                if (password.length < 6) {
+                    showToast('Password must be at least 6 characters', 'warning');
+                    return;
+                }
+                
+                const btn = document.getElementById('signup-btn');
+                setLoading(btn, true);
+                await signUp(email, password, username);
+                setLoading(btn, false);
+            };
+            
+            // Signup on Enter key
+            document.getElementById('signup-password').onkeypress = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    document.getElementById('signup-btn').click();
+                }
+            };
+            
+            // Logout buttons
+            document.getElementById('logout-btn').onclick = signOut;
+            document.getElementById('profile-logout-btn').onclick = signOut;
+            
+            // Privacy toggle
+            document.getElementById('privacy-toggle-btn').onclick = togglePrivacy;
+            
+            // Navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.onclick = () => switchTab(item.dataset.tab);
+            });
+            
+            // Search modal
+            document.getElementById('search-user-btn').onclick = () => {
+                document.getElementById('search-modal').classList.remove('hidden');
+            };
+            
+            document.getElementById('start-chat-btn').onclick = () => {
+                document.getElementById('search-modal').classList.remove('hidden');
+            };
+            
+            document.getElementById('close-search-modal').onclick = () => {
+                document.getElementById('search-modal').classList.add('hidden');
+            };
+            
+            document.getElementById('search-modal-backdrop').onclick = () => {
+                document.getElementById('search-modal').classList.add('hidden');
+            };
+            
+            // Search functionality
+            let searchTimeout;
+            document.getElementById('search-username-input').oninput = (e) => {
+                clearTimeout(searchTimeout);
+                const query = e.target.value.trim();
+                
+                if (!query) {
+                    document.getElementById('search-results').innerHTML = '<p class="text-center text-slate-400 py-8">Enter a username to search</p>';
+                    return;
+                }
+                
+                document.getElementById('search-results').innerHTML = '<div class="shimmer h-16 rounded-xl"></div>';
+                
+                searchTimeout = setTimeout(async () => {
+                    const user = await searchUser(query);
+                    const resultsContainer = document.getElementById('search-results');
+                    
+                    if (!user) {
+                        resultsContainer.innerHTML = '<p class="text-center text-slate-400 py-8">No user found</p>';
+                        return;
+                    }
+                    
+                    if (user.isPrivate) {
+                        resultsContainer.innerHTML = `
+                            <div class="glass-card rounded-xl p-6 text-center">
+                                <div class="w-16 h-16 rounded-full bg-slate-700 flex items-center justify-center mx-auto mb-4">
+                                    <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                    </svg>
+                                </div>
+                                <h3 class="font-display font-semibold text-lg mb-2">@${user.username}</h3>
+                                <p class="text-slate-400 text-sm mb-1">🔒 Private Profile</p>
+                                <p class="text-slate-500 text-xs">This user has hidden their profile from search</p>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    resultsContainer.innerHTML = `
+                        <button class="w-full glass-card rounded-xl p-4 flex items-center gap-3 hover:bg-slate-700/50 transition" id="search-result-user">
+                            <div class="avatar-ring rounded-full">
+                                <div class="w-12 h-12 rounded-full bg-slate-700 flex items-center justify-center font-display font-bold">
+                                    ${getInitial(user.username)}
+                                </div>
+                            </div>
+                            <div class="flex-1 text-left">
+                                <div class="flex items-center gap-2">
+                                    <p class="font-semibold">@${user.username}</p>
+                                    <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">🌍 Public</span>
+                                </div>
+                                <p class="text-sm text-slate-400">Tap to start chatting</p>
+                            </div>
+                        </button>
+                    `;
+                    
+                    document.getElementById('search-result-user').onclick = () => {
+                        document.getElementById('search-modal').classList.add('hidden');
+                        startChat(user.uid, user.username);
+                    };
+                }, 500);
+            };
+            
+            // Chat view
+            document.getElementById('back-to-chats').onclick = closeChat;
+            
+            // Send message
+            const messageInput = document.getElementById('message-input');
+            const sendMessageBtn = document.getElementById('send-message-btn');
+            
+            sendMessageBtn.onclick = (e) => {
+                e.preventDefault();
+                const input = document.getElementById('message-input');
+                sendMessage(input.value);
+                input.value = '';
+            };
+            
+            messageInput.onkeypress = (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    sendMessage(e.target.value);
+                    e.target.value = '';
+                }
+            };
+            
+            // Game invite from chat
+            document.getElementById('invite-game-btn').onclick = () => {
+                if (state.currentChatPartner) {
+                    document.getElementById('game-invite-subtitle').textContent = `Choose a game to play with @${state.currentChatPartner.username}`;
+                    document.getElementById('game-invite-modal').classList.remove('hidden');
+                }
+            };
+            
+            document.getElementById('close-game-invite-modal').onclick = () => {
+                document.getElementById('game-invite-modal').classList.add('hidden');
+            };
+            
+            document.getElementById('game-invite-modal-backdrop').onclick = () => {
+                document.getElementById('game-invite-modal').classList.add('hidden');
+            };
+            
+            // Game invite options
+            document.querySelectorAll('.game-invite-option').forEach(btn => {
+                btn.onclick = () => {
+                    if (state.currentChatPartner) {
+                        sendGameInvite(btn.dataset.game, state.currentChatPartner.uid, state.currentChatPartner.username);
+                        document.getElementById('game-invite-modal').classList.add('hidden');
+                    }
+                };
+            });
+            
+            // Game cards on Games tab
+            let selectedGameType = null;
+            document.querySelectorAll('.game-card').forEach(card => {
+                card.onclick = () => {
+                    selectedGameType = card.dataset.game;
+                    const gameNames = {
+                        tictactoe: 'Tic Tac Toe',
+                        quiz: 'Quiz Battle',
+                        truthdare: 'Truth or Dare',
+                        emoji: 'Emoji Guess'
+                    };
+                    document.getElementById('select-opponent-game').textContent = `Select someone to play ${gameNames[selectedGameType]}`;
+                    
+                    // Populate opponent list from chats
+                    const opponentList = document.getElementById('opponent-list');
+                    if (state.chats.length === 0) {
+                        opponentList.innerHTML = '<p class="text-center text-slate-400 py-8">No contacts yet. Start a chat first!</p>';
+                    } else {
+                        opponentList.innerHTML = state.chats.map(chat => {
+                            const partnerId = chat.participants.find(p => p !== state.currentUser.uid);
+                            const partnerName = chat.participantNames[partnerId];
+                            return `
+                                <button class="w-full glass-card rounded-xl p-4 flex items-center gap-3 hover:bg-slate-700/50 transition opponent-select" data-uid="${partnerId}" data-username="${partnerName}">
+                                    <div class="avatar-ring rounded-full">
+                                        <div class="w-10 h-10 rounded-full bg-slate-700 flex items-center justify-center font-display font-bold">
+                                            ${getInitial(partnerName)}
+                                        </div>
+                                    </div>
+                                    <span class="font-medium">@${partnerName}</span>
+                                </button>
+                            `;
+                        }).join('');
+                        
+                        opponentList.querySelectorAll('.opponent-select').forEach(btn => {
+                            btn.onclick = () => {
+                                sendGameInvite(selectedGameType, btn.dataset.uid, btn.dataset.username);
+                                document.getElementById('select-opponent-modal').classList.add('hidden');
+                            };
+                        });
+                    }
+                    
+                    document.getElementById('select-opponent-modal').classList.remove('hidden');
+                };
+            });
+            
+            document.getElementById('close-select-opponent-modal').onclick = () => {
+                document.getElementById('select-opponent-modal').classList.add('hidden');
+            };
+            
+            document.getElementById('select-opponent-modal-backdrop').onclick = () => {
+                document.getElementById('select-opponent-modal').classList.add('hidden');
+            };
+            
+            // Game view
+            document.getElementById('back-to-games').onclick = closeGame;
+            
+            // Auth state listener
+            if (isFirebaseInitialized) {
+                auth.onAuthStateChanged(async (user) => {
+                    if (user) {
+                        state.currentUser = user;
+                        
+                        // Fetch user data
+                        const userDoc = await db.collection('users').doc(user.uid).get();
+                        if (userDoc.exists) {
+                            updateUserProfile(user, userDoc.data());
+                        }
+                        
+                        showMainScreen();
+                        loadChats();
+                        loadGameInvites();
+                        loadActiveGames();
+                    } else {
+                        state.currentUser = null;
+                        state.currentUsername = null;
+                        showAuthScreen();
+                    }
+                });
+            } else {
+                // Show demo mode message
+                showToast('Demo mode: Add your Firebase config to enable full functionality', 'info');
+            }
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c5032571006f8a8',t:'MTc2OTYwMDIzNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
